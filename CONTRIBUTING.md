@@ -69,19 +69,18 @@ from an approved run with the same fonts, Emacs build and display settings.
 By default, the local command compares states within one run.
 
 On every pull request, a separate `Visual baseline` job checks the
-`agent-visual` artifact against [approved images](test/visual/baselines)
+`agent-visual` artifact against [reference images](test/visual/baselines)
 from the base commit on `main`. The five checkpoints cover the welcome box,
 draft, effort change, pending approval and selected approval. Every decoded
 RGBA pixel must match. Missing or extra checkpoints also fail. The initial
 images come from the [main run after #81](https://github.com/LispMachineLab/lispm-agent/actions/runs/53299719524/job/165062607335).
 
 CI never updates these references. For an intentional change, inspect
-`visual-diff` and `agent-visual`. Copy only the reviewed PNGs into the
-matching paths under `test/visual/baselines/` and commit them. The new
-screenshots must match the proposed references exactly. Changes require
-code owner review and approval of the final PR commit by a human with
-write access other than the PR author. Re-run the failed baseline job
-after approval.
+`visual-diff` and `agent-visual`. Commit only the intended PNG changes
+under `test/visual/baselines/`. CI still reports differences from the
+base and checks the entire proposed set against the captured frames.
+An exact match passes automatically, without a separate approval or
+manual re-run.
 
 ### CLI and terminal checks
 

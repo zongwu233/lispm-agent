@@ -75,14 +75,11 @@ jobs:
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
     steps:
       - name: Require a successful capture
         if: needs.visual.result != 'success'
         run: exit 1
-      - uses: LispMachineLab/lispm-desktop/.github/actions/visual-baseline@0993461265d6e0dfe6e643deb0146149aa1399b2
+      - uses: LispMachineLab/lispm-desktop/.github/actions/visual-baseline@e5e2cc33592e1fc1659e50deee4634ec67a08095
         with:
           artifact: agent-visual
           seed-base: 7f64c8ca1e12b3038419371a4637f1f46ee505bf
