@@ -106,8 +106,16 @@ description or not, or file:FILE::LINE."
 PATH may be a reference to a file (see `lispm-tools-reference').  On a
 remote root, an absolute PATH that names no machine names a file on the
 root's (see `lispm-expand-file-name'): the agent works there."
-  (lispm-expand-file-name (substitute-in-file-name (car (lispm-tools-reference path)))
-                           (lispm-tools-root)))
+  (let ((file (substitute-in-file-name (car (lispm-tools-reference path)))))
+    ;; `substitute-in-file-name' expands environment variables but not a
+    ;; "~", and `expand-file-name' treats one as the home directory only
+    ;; at the head of a name: glued after the root, "~/x" would stay
+    ;; literal ("ROOT/~/x").  Expand it first; the result is absolute and
+    ;; machine-less, so a remote root still maps it onto its machine.
+    (lispm-expand-file-name (if (string-match "\\`~" file)
+                                (expand-file-name file)
+                              file)
+                            (lispm-tools-root))))
 
 (defun lispm-tools-label (file)
   "FILE as shown in diffs: relative to the root when inside it."

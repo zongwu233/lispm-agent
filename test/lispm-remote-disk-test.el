@@ -37,7 +37,15 @@ commands there; absolute paths name files there too."
         ;; An absolute path naming no machine is on the root's.
         (should (equal (lispm-tools-file (expand-file-name "a.txt" project)) (concat remote "a.txt")))
         (should (equal (lispm-tools-file "[[file:/etc/hosts::3]]")
-                       (concat (file-remote-p remote) "/etc/hosts"))))
+                       (concat (file-remote-p remote) "/etc/hosts")))
+        ;; A "~/x" path is the home directory, on the root's machine
+        ;; when the root is remote, never ROOT/~/x.
+        (should (equal (lispm-tools-file "~/notes.txt")
+                       (concat (file-remote-p remote)
+                               (expand-file-name "~/notes.txt"))))
+        (should (equal (lispm-tools-file "[[file:~/notes.txt::7]]")
+                       (concat (file-remote-p remote)
+                               (expand-file-name "~/notes.txt")))))
       (should (string-match-p "1\talpha\n +2\tbeta"
                               (car (lispm-test--call agent "read_file" '((path . "a.txt"))))))
       ;; Writes under the root run unasked; outside it, they ask.
