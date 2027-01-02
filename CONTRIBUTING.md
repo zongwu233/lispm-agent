@@ -51,11 +51,21 @@ make -C agent test LISPM_UI=../sdk LISPM_AUTH=../runtime/auth
 The `Agent visual checks` job runs on pull requests and pushes to main.
 It exercises the real chat keymaps on a private Xvfb display and compares
 PNG regions with the [Desktop visual harness](https://github.com/LispMachineLab/lispm-desktop/blob/3b670475d38de1838b0ada533a00199a7de5e6af/docs/visual-checks.md).
-The welcome frame must survive typing, the settings row must reflect an
-effort change, and moving an approval selection must leave the call pending.
+The suite covers 13 scenarios with 43 screenshot checkpoints.
+
+| Surface | Actions and assertions | PNGs |
+| --- | --- | ---: |
+| Welcome and approvals | Preserve the welcome box while typing, change effort, move the selection without approving | 5 |
+| Conversation and tools | Stream Markdown, copy fenced code, expand summaries and nested calls, check edit previews, errors and denied calls | 14 |
+| Settings and menus | Validate and cancel model setup, filter slash commands, move, dismiss and confirm an effort popup | 13 |
+| Sessions and panes | Resume conversations, isolate drafts across split windows, reflow, preview a transcript and return | 11 |
+
+X11 exports one frame at a time. The effort menu tests capture the live
+child frame directly, then verify its effect on the parent chat. Model
+traffic, external tools and the desktop clipboard are unnecessary.
 
 To reproduce on Linux, install graphical X11 Emacs 30.1+ with Cairo,
-ImageMagick 7, DejaVu Sans Mono, Xvfb and xauth. With the usual sibling
+ImageMagick 7, DejaVu Sans Mono, Symbola, Xvfb and xauth. With the usual sibling
 checkouts and the [pinned revisions](.github/workflows/visual.yml) used by
 CI, including Desktop #325, run `make test-visual`. Set
 `LISPM_DESKTOP` to point to a different Desktop checkout. The runner uses
@@ -70,10 +80,14 @@ By default, the local command compares states within one run.
 
 On every pull request, a separate `Visual baseline` job checks the
 `agent-visual` artifact against [reference images](test/visual/baselines)
-from the base commit on `main`. The five checkpoints cover the welcome box,
-draft, effort change, pending approval and selected approval. Every decoded
-RGBA pixel must match. Missing or extra checkpoints also fail. The initial
-images come from the [main run after #81](https://github.com/LispMachineLab/lispm-agent/actions/runs/53299719524/job/165062607335).
+from the base commit on `main`. Every decoded RGBA pixel must match.
+Missing or extra checkpoints also fail. The five original images come from
+the [main run after #81](https://github.com/LispMachineLab/lispm-agent/actions/runs/53299719524/job/165062607335).
+
+Add a tagged `lispm-visual` ERT test in a `test/visual/*-scenarios.el`
+file. Name it `lispm-agent-workflow-…` so the existing startup checks run
+first. Use unique synthetic roles and stable checkpoint names. The runner
+discovers these files and checks that every tracked PNG was captured.
 
 CI never updates these references. For an intentional change, inspect
 `visual-diff` and `agent-visual`. Commit only the intended PNG changes

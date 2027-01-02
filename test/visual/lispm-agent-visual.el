@@ -23,12 +23,25 @@
 (require 'lispm-desktop-visual)
 (require 'lispm-ui-look-presets)
 
+(defconst lispm-agent-visual--source
+  (file-name-directory (or load-file-name buffer-file-name))
+  "Directory containing the graphical Agent scenarios.")
+
+(defun lispm-agent-visual--discover ()
+  "Load scenario sources in a stable order from the tested checkout."
+  (dolist (file (directory-files lispm-agent-visual--source t
+                                 "\\`[[:alnum:]_-]+-scenarios\\.el\\'"))
+    (load file nil t t)))
+
 (defun lispm-agent-visual--open (role)
   "Show an isolated conversation for ROLE in the test frame."
   (let ((project (expand-file-name "~/project/")))
     (make-directory project t)
     (lispm-register-role role :effort "high")
     (switch-to-buffer (lispm-chat (lispm-start role project)))
+    ;; Duplicate roles acquire a numeric suffix in this shared test process.
+    (should (equal (symbol-name (lispm-agent-name lispm-chat-agent))
+                   (format "%s@project" role)))
     (setq-local mode-line-format nil cursor-type nil)
     (lispm-chat-redraw-now)
     (lispm-desktop-visual-wait-for-text "λ >>")))
@@ -96,6 +109,7 @@
     (unless (and output (featurep 'lispm-desktop-visual-profile)
                  (eq window-system 'x) (fboundp 'x-export-frames))
       (error "Use make test-visual with graphical X11 Emacs and Cairo"))
+    (lispm-agent-visual--discover)
     (lispm-ui-look-apply 'platinum)
     (let ((lispm-desktop-language 'en) (lispm-language 'en)
           (lispm-backend 'demo) (lispm-backends '((demo :api anthropic :model "mini")))

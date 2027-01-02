@@ -43,5 +43,8 @@ if ! env -i PATH="$PATH" HOME="$home" TMPDIR="$home/tmp" LANG=C.UTF-8 \
     exit 1
 fi
 test -s "$run/report.json"
-for name in welcome draft effort; do test -s "$run/lispm-agent-visual-welcome/$name.png"; done
-for name in waiting selected; do test -s "$run/lispm-agent-visual-approval/$name.png"; done
+# Require every tracked checkpoint even when running without a local reference.
+for expected in test/visual/baselines/*/*.png; do
+    checkpoint=${expected#test/visual/baselines/}
+    test -s "$run/$checkpoint" || { echo "Missing checkpoint $checkpoint" >&2; exit 1; }
+done

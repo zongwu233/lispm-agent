@@ -19,7 +19,8 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates git make emacs-gtk fonts-dejavu-core imagemagick xvfb xauth
+            ca-certificates git make emacs-gtk fonts-dejavu-core fonts-symbola \
+            imagemagick xvfb xauth
           emacs --version
       - uses: actions/checkout@v7
         with:
