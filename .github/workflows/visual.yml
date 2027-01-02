@@ -1,0 +1,89 @@
+name: Agent visual checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    name: Agent visual checks
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 10
+    steps:
+      - name: Install graphical Emacs and the test tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git make emacs-gtk fonts-dejavu-core imagemagick xvfb xauth
+          emacs --version
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Match the dependencies used for the approved screenshots.
+      - uses: actions/checkout@v7
+        with:
+          repository: LispMachineLab/lispm-desktop
+          ref: 3b670475d38de1838b0ada533a00199a7de5e6af # Desktop #325
+          path: .ci-deps/lispm-desktop
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: LispMachineLab/lispm-ui
+          ref: a12f43615f74a0dae99f3f0722748de2c7137940
+          path: .ci-deps/lispm-ui
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: LispMachineLab/lispm-kernel
+          ref: 583dcaa57515f072b11e021ad487693aa0d2a1ff
+          path: .ci-deps/lispm-kernel
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: LispMachineLab/lispm-auth
+          ref: a299a946575a66a4c92f9dd385314a57c39ae3f9
+          path: .ci-deps/lispm-auth
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: LispMachineLab/lispm-acp
+          ref: b4d915c6d454e96a3304bd2d8de9b588db62bfff
+          path: .ci-deps/lispm-acp
+          persist-credentials: false
+      - name: Exercise chat on Xvfb
+        run: |
+          make test-visual VISUAL_OUTPUT=interface-results \
+            LISPM_DESKTOP=.ci-deps/lispm-desktop LISPM_UI=.ci-deps/lispm-ui \
+            LISPM_KERNEL=.ci-deps/lispm-kernel LISPM_AUTH=.ci-deps/lispm-auth \
+            LISPM_ACP=.ci-deps/lispm-acp
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: agent-visual
+          path: interface-results/
+          if-no-files-found: error
+          retention-days: 14
+
+  baseline:
+    name: Visual baseline
+    needs: visual
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Require a successful capture
+        if: needs.visual.result != 'success'
+        run: exit 1
+      - uses: LispMachineLab/lispm-desktop/.github/actions/visual-baseline@0993461265d6e0dfe6e643deb0146149aa1399b2
+        with:
+          artifact: agent-visual
+          seed-base: 7f64c8ca1e12b3038419371a4637f1f46ee505bf
+          seed-tree: b3f6178d86e1fe1e7e8bdafe50023f830b8f0c34

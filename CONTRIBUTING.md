@@ -56,7 +56,8 @@ effort change, and moving an approval selection must leave the call pending.
 
 To reproduce on Linux, install graphical X11 Emacs 30.1+ with Cairo,
 ImageMagick 7, DejaVu Sans Mono, Xvfb and xauth. With the usual sibling
-checkouts and Desktop #325 or newer, run `make test-visual`. Set
+checkouts and the [pinned revisions](.github/workflows/visual.yml) used by
+CI, including Desktop #325, run `make test-visual`. Set
 `LISPM_DESKTOP` to point to a different Desktop checkout. The runner uses
 a temporary home, a synthetic backend and a separate display. Desktop is
 only needed for this target.
@@ -65,7 +66,22 @@ Inspect the `agent-visual` CI artifact or the printed directory under
 `.cache/visual/` for the screenshots, `report.json`, Emacs log and any
 failure images. For exact comparisons, pass `VISUAL_BASELINE=/path/to/run`
 from an approved run with the same fonts, Emacs build and display settings.
-The default checks compare states within one run.
+By default, the local command compares states within one run.
+
+On every pull request, a separate `Visual baseline` job checks the
+`agent-visual` artifact against [approved images](test/visual/baselines)
+from the base commit on `main`. The five checkpoints cover the welcome box,
+draft, effort change, pending approval and selected approval. Every decoded
+RGBA pixel must match. Missing or extra checkpoints also fail. The initial
+images come from the [main run after #81](https://github.com/LispMachineLab/lispm-agent/actions/runs/53299719524/job/165062607335).
+
+CI never updates these references. For an intentional change, inspect
+`visual-diff` and `agent-visual`. Copy only the reviewed PNGs into the
+matching paths under `test/visual/baselines/` and commit them. The new
+screenshots must match the proposed references exactly. Changes require
+code owner review and approval of the final PR commit by a human with
+write access other than the PR author. Re-run the failed baseline job
+after approval.
 
 ### CLI and terminal checks
 

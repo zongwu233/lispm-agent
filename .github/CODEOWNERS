@@ -1,0 +1,3 @@
+/.github/CODEOWNERS @RyanKung
+/.github/workflows/visual.yml @RyanKung
+/test/visual/baselines/ @RyanKung
