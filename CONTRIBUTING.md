@@ -84,6 +84,11 @@ from the base commit on `main`. Every decoded RGBA pixel must match.
 Missing or extra checkpoints also fail. The five original images come from
 the [main run after #81](https://github.com/LispMachineLab/lispm-agent/actions/runs/53299719524/job/165062607335).
 
+After a successful comparison, CI replaces the effort popup's `moved.png`
+with `opened.png` in a temporary copy of the run. It requires the verifier
+to reject exactly that checkpoint for changed pixels, including when a PR
+updates reference images. A pass or a different failure fails CI.
+
 Add a tagged `lispm-visual` ERT test in a `test/visual/*-scenarios.el`
 file. Name it `lispm-agent-workflow-…` so the existing startup checks run
 first. Use unique synthetic roles and stable checkpoint names. The runner

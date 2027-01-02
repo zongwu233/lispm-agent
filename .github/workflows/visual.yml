@@ -80,8 +80,9 @@ jobs:
       - name: Require a successful capture
         if: needs.visual.result != 'success'
         run: exit 1
-      - uses: LispMachineLab/lispm-desktop/.github/actions/visual-baseline@e5e2cc33592e1fc1659e50deee4634ec67a08095
+      - uses: LispMachineLab/lispm-desktop/.github/actions/visual-baseline@6ebacb502bd438025bd41a87c6efae3d6457ff0a
         with:
           artifact: agent-visual
+          assert-fail: lispm-agent-workflow-effort-popup opened moved
           seed-base: 7f64c8ca1e12b3038419371a4637f1f46ee505bf
           seed-tree: b3f6178d86e1fe1e7e8bdafe50023f830b8f0c34
